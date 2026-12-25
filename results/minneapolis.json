@@ -1,0 +1,146 @@
+[
+  {
+    "location": "1",
+    "before": 25.6,
+    "week1": 20.9,
+    "week2": 20.8,
+    "after_week1": "KEEP",
+    "final": {
+      "decision": "KEEP",
+      "reason": "Clear improvement: 19% lower speed.",
+      "ratio": 0.8125,
+      "low": 0.7865588140694106,
+      "high": 0.8392967419493489,
+      "provisional": true,
+      "more_data": 0.0
+    }
+  },
+  {
+    "location": "2",
+    "before": 27.4,
+    "week1": 22.4,
+    "week2": 25.2,
+    "after_week1": "KEEP",
+    "final": {
+      "decision": "KEEP",
+      "reason": "Clear improvement: 8% lower speed.",
+      "ratio": 0.9197080291970803,
+      "low": 0.8881025363271273,
+      "high": 0.9524382876641271,
+      "provisional": true,
+      "more_data": 0.0
+    }
+  },
+  {
+    "location": "3",
+    "before": 25.7,
+    "week1": 23.0,
+    "week2": 22.9,
+    "after_week1": "KEEP",
+    "final": {
+      "decision": "KEEP",
+      "reason": "Clear improvement: 11% lower speed.",
+      "ratio": 0.8910505836575875,
+      "low": 0.8607203010095328,
+      "high": 0.9224496525820111,
+      "provisional": true,
+      "more_data": 0.0
+    }
+  },
+  {
+    "location": "4",
+    "before": 13.7,
+    "week1": 11.1,
+    "week2": 11.8,
+    "after_week1": "KEEP",
+    "final": {
+      "decision": "KEEP",
+      "reason": "Clear improvement: 14% lower speed.",
+      "ratio": 0.8613138686131387,
+      "low": 0.8052441609465202,
+      "high": 0.9212877487907689,
+      "provisional": true,
+      "more_data": 0.0
+    }
+  },
+  {
+    "location": "5",
+    "before": 17.0,
+    "week1": 13.9,
+    "week2": 14.6,
+    "after_week1": "KEEP",
+    "final": {
+      "decision": "KEEP",
+      "reason": "Clear improvement: 14% lower speed.",
+      "ratio": 0.8588235294117647,
+      "low": 0.8134770929649368,
+      "high": 0.9066977559048144,
+      "provisional": true,
+      "more_data": 0.0
+    }
+  },
+  {
+    "location": "6",
+    "before": 13.9,
+    "week1": 12.1,
+    "week2": 15.7,
+    "after_week1": "KEEP",
+    "final": {
+      "decision": "REMOVE",
+      "reason": "The fix worked at first and then wore off.",
+      "ratio": 1.1294964028776977,
+      "low": 1.0914812568632977,
+      "high": 1.1688355765081553,
+      "provisional": true,
+      "more_data": 0.0
+    }
+  },
+  {
+    "location": "7",
+    "before": 14.8,
+    "week1": 15.5,
+    "week2": 13.7,
+    "after_week1": "REMOVE",
+    "final": {
+      "decision": "KEEP",
+      "reason": "Clear improvement: 7% lower speed.",
+      "ratio": 0.9256756756756755,
+      "low": 0.8933998977760684,
+      "high": 0.9591174777058181,
+      "provisional": true,
+      "more_data": 0.0
+    }
+  },
+  {
+    "location": "8",
+    "before": 24.6,
+    "week1": 21.4,
+    "week2": 21.3,
+    "after_week1": "KEEP",
+    "final": {
+      "decision": "KEEP",
+      "reason": "Clear improvement: 13% lower speed.",
+      "ratio": 0.8658536585365854,
+      "low": 0.8288204612597341,
+      "high": 0.9045415660488254,
+      "provisional": true,
+      "more_data": 0.0
+    }
+  },
+  {
+    "location": "9",
+    "before": 21.5,
+    "week1": 19.4,
+    "week2": 17.2,
+    "after_week1": "KEEP",
+    "final": {
+      "decision": "KEEP",
+      "reason": "Clear improvement: 20% lower speed.",
+      "ratio": 0.7999999999999999,
+      "low": 0.767383283655165,
+      "high": 0.8340030511892065,
+      "provisional": true,
+      "more_data": 0.0
+    }
+  }
+]

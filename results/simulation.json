@@ -1,0 +1,40 @@
+{
+  "No effect": {
+    "KEEP": 0.025,
+    "NOT ENOUGH DATA": 0.772,
+    "REMOVE": 0.203
+  },
+  "Near-misses fall 30%": {
+    "KEEP": 0.404,
+    "NOT ENOUGH DATA": 0.589,
+    "REMOVE": 0.007
+  },
+  "Near-misses fall 50%": {
+    "KEEP": 0.892,
+    "NOT ENOUGH DATA": 0.108
+  },
+  "Near-misses rise 50%": {
+    "NOT ENOUGH DATA": 0.116,
+    "REMOVE": 0.884
+  },
+  "Fall 30%, 14 days each side": {
+    "KEEP": 0.698,
+    "NOT ENOUGH DATA": 0.3,
+    "REMOVE": 0.002
+  },
+  "Fall 30%, 31 days each side": {
+    "CHANGE": 0.047,
+    "KEEP": 0.903,
+    "NOT ENOUGH DATA": 0.05
+  },
+  "No effect, but rain cuts near-misses 30% everywhere": {
+    "KEEP": 0.024,
+    "NOT ENOUGH DATA": 0.803,
+    "REMOVE": 0.173
+  },
+  "Same, WITHOUT a comparison junction": {
+    "KEEP": 0.608,
+    "NOT ENOUGH DATA": 0.39,
+    "REMOVE": 0.002
+  }
+}

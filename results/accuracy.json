@@ -1,0 +1,95 @@
+{
+  "stmarc": {
+    "users": {
+      "vehicle": {
+        "labelled": 8,
+        "followed": 8,
+        "right_type": 8
+      },
+      "pedestrian": {
+        "labelled": 18,
+        "followed": 18,
+        "right_type": 17
+      },
+      "two-wheeler": {
+        "labelled": 2,
+        "followed": 2,
+        "right_type": 2
+      }
+    },
+    "true_encounters": 15,
+    "found_encounters": 18,
+    "matched": 13,
+    "true_near": 3,
+    "found_near": 4,
+    "matched_near": 2,
+    "pet_error": [
+      0.2,
+      0.23,
+      0.16,
+      0.27,
+      0.06,
+      0.07,
+      0.03,
+      0.1,
+      0.0,
+      0.16,
+      0.14,
+      0.07,
+      0.1
+    ],
+    "speed_x_realtime": 0.17
+  },
+  "rouen": {
+    "users": {
+      "vehicle": {
+        "labelled": 4,
+        "followed": 4,
+        "right_type": 4
+      },
+      "pedestrian": {
+        "labelled": 11,
+        "followed": 11,
+        "right_type": 11
+      },
+      "two-wheeler": {
+        "labelled": 1,
+        "followed": 1,
+        "right_type": 1
+      }
+    },
+    "true_encounters": 3,
+    "found_encounters": 4,
+    "matched": 2,
+    "true_near": 0,
+    "found_near": 1,
+    "matched_near": 0,
+    "pet_error": [
+      0.4,
+      0.06
+    ],
+    "speed_x_realtime": 0.22
+  },
+  "sherbrooke": {
+    "users": {
+      "vehicle": {
+        "labelled": 15,
+        "followed": 15,
+        "right_type": 15
+      },
+      "pedestrian": {
+        "labelled": 5,
+        "followed": 5,
+        "right_type": 5
+      }
+    },
+    "true_encounters": 0,
+    "found_encounters": 0,
+    "matched": 0,
+    "true_near": 0,
+    "found_near": 0,
+    "matched_near": 0,
+    "pet_error": [],
+    "speed_x_realtime": 0.19
+  }
+}

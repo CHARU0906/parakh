@@ -1,0 +1,14 @@
+{
+  "usable": false,
+  "blocked": 0.188,
+  "seconds": 133.7,
+  "tracks": {
+    "pedestrian": 612,
+    "two-wheeler": 137,
+    "vehicle": 250
+  },
+  "walking_minutes": 54.2,
+  "near_misses": null,
+  "near_miss_flags_before_check": 145,
+  "processing_seconds": 551
+}

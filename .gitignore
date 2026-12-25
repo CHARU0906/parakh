@@ -1,0 +1,9 @@
+__pycache__/
+.pytest_cache/
+.venv/
+# Downloaded by run_full.bat; Urban Tracker states no licence, so its footage is not redistributed
+videos/
+results/cache*/
+results/stmarc/*
+!results/stmarc/summary.json
+results/my_trial.html
