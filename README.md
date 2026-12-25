@@ -73,7 +73,7 @@ This writes `results/mysite/`: an annotated video, a picture of the first 12 nea
 | Minneapolis trials | Verdicts on nine real trials | Published tables in [arXiv:2605.05402](https://arxiv.org/abs/2605.05402) |
 | Libraries | | NumPy, SciPy, OpenCV, ONNX Runtime, imageio-ffmpeg, pytest |
 
-The code, documents and demo video were made with Claude, an AI assistant. The voice in the video is computer-generated (Microsoft David).
+The code, documents and demo video were made with Claude, an AI assistant. The voice in the video is computer-generated ([Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), Apache 2.0).
 
 ## Results
 
