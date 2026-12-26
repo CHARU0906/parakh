@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from parakh.simulate import rates, trial
-from parakh.verdict import near_miss_verdict, speed_verdict
+from parakh.verdict import UNPROVEN, near_miss_verdict, speed_verdict
 
 
 def blocks(treated_before, treated_after, comp_before=20, comp_after=20, days=7):
@@ -31,7 +31,7 @@ def test_drop_that_also_happens_elsewhere_is_not_credited():
 
 def test_missing_comparison_is_flagged():
     rows = [r for r in blocks(30, 10) if r["arm"] == "treated"]
-    assert near_miss_verdict(rows).provisional
+    assert near_miss_verdict(rows).decision == UNPROVEN
 
 
 def test_more_exposure_is_not_mistaken_for_more_danger():
@@ -48,4 +48,4 @@ def test_false_keep_rate_is_low_when_nothing_changed():
 
 def test_speed_drop():
     b, a = dict(mean=25, p85=30, n=10000, days=7), dict(mean=20, p85=25, n=10000, days=7)
-    assert speed_verdict(b, a).decision == "KEEP"
+    assert speed_verdict(b, a).decision == UNPROVEN

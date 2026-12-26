@@ -27,14 +27,54 @@
     "KEEP": 0.903,
     "NOT ENOUGH DATA": 0.05
   },
+  "Fall 30%, 28 days each side": {
+    "CHANGE": 0.031,
+    "KEEP": 0.904,
+    "NOT ENOUGH DATA": 0.064,
+    "REMOVE": 0.002
+  },
+  "Fall 50%, 14 days each side": {
+    "KEEP": 0.997,
+    "NOT ENOUGH DATA": 0.003
+  },
+  "Fall 50%, 28 days each side": {
+    "KEEP": 1.0
+  },
+  "No effect, near-misses halve at the trial junction for one day": {
+    "KEEP": 0.034,
+    "NOT ENOUGH DATA": 0.887,
+    "REMOVE": 0.079
+  },
+  "No effect, unrelated 30% fall at the trial junction all week": {
+    "KEEP": 0.404,
+    "NOT ENOUGH DATA": 0.589,
+    "REMOVE": 0.007
+  },
+  "No effect, unrelated 30% rise at the unchanged junction all week": {
+    "KEEP": 0.253,
+    "NOT ENOUGH DATA": 0.731,
+    "REMOVE": 0.016
+  },
   "No effect, but rain cuts near-misses 30% everywhere": {
     "KEEP": 0.024,
     "NOT ENOUGH DATA": 0.803,
     "REMOVE": 0.173
   },
   "Same, WITHOUT a comparison junction": {
-    "KEEP": 0.608,
+    "LOOKS BETTER, NOT PROVEN": 0.608,
     "NOT ENOUGH DATA": 0.39,
     "REMOVE": 0.002
+  },
+  "Daily safety check: No effect": {
+    "STOPPED EARLY": 0.009,
+    "typical day": 4.0
+  },
+  "Daily safety check: Near-misses rise 50%": {
+    "STOPPED EARLY": 0.344,
+    "typical day": 4.0
+  },
+  "Daily safety check: Near-misses double": {
+    "STOPPED EARLY": 0.842,
+    "typical day": 3.0
   }
 }

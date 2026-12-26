@@ -7,8 +7,8 @@
     "two-wheeler": 137,
     "vehicle": 250
   },
-  "walking_minutes": 54.2,
+  "walking_minutes": 30.0,
   "near_misses": null,
   "near_miss_flags_before_check": 145,
-  "processing_seconds": 551
+  "processing_seconds": 422
 }

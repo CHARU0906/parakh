@@ -14,8 +14,12 @@ def track_video(path, start=0, end=None, step=2, tiles=2, region=None, detector=
 
     region = (x1, y1, x2, y2) looks only at the road, which makes distant people larger to the detector.
     """
+    file = Path(path).stat()
+    key = (str(path), file.st_size, file.st_mtime, start, end, step, tiles, region)
     if cache and Path(cache).exists():
-        return pickle.loads(Path(cache).read_bytes())
+        saved = pickle.loads(Path(cache).read_bytes())
+        if saved.get("key") == key:                          # same name but another video: analyse again
+            return saved
     det, tr = detector or Detector(), Tracker()
     v = cv2.VideoCapture(str(path))
     fps, n, i, t0 = v.get(cv2.CAP_PROP_FPS), 0, 0, time.time()
@@ -30,7 +34,7 @@ def track_video(path, start=0, end=None, step=2, tiles=2, region=None, detector=
             tr.update(i / fps, dets)
             n += 1
         i += 1
-    out = dict(tracks=tr.result(), fps=fps, frames=n, seconds=n * step / fps, took=time.time() - t0)
+    out = dict(key=key, tracks=tr.result(), fps=fps, frames=n, seconds=n * step / fps, took=time.time() - t0)
     if cache:
         Path(cache).parent.mkdir(parents=True, exist_ok=True)
         Path(cache).write_bytes(pickle.dumps(out))

@@ -7,6 +7,7 @@ compared at the same image position.
 import numpy as np
 
 NEAR_MISS = 1.5      # seconds
+STANDING = 0.3       # body heights per second; walking is about 0.8
 MAX_BLOCKED = 0.10   # refuse a camera when vehicles hide people more often than this
 
 
@@ -51,6 +52,18 @@ def moved(boxes):
 
 def is_walking(track):
     return moved(track["boxes"]) > np.median(track["boxes"][:, 3] - track["boxes"][:, 1])
+
+
+def walking_times(track, step=0.5):
+    """The half-seconds a pedestrian spends moving. Waiting is left out: a refuge island where people
+    stand longer would otherwise lower the near-miss rate without making anyone safer."""
+    t = np.arange(track["t"][0], track["t"][-1], step)
+    if len(t) < 2:
+        return t[:0]
+    b = np.stack([np.interp(t, track["t"], track["boxes"][:, i]) for i in range(4)], 1)
+    foot = np.c_[(b[:, 0] + b[:, 2]) / 2, b[:, 3]]
+    speed = np.linalg.norm(np.diff(foot, axis=0), axis=1) / step / np.median(b[:, 3] - b[:, 1])
+    return t[:-1][speed > STANDING]
 
 
 def encounters(tracks, max_pet=5.0, zone=None):

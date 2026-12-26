@@ -11,7 +11,8 @@ import cv2
 import imageio_ffmpeg
 import numpy as np
 
-from .conflicts import MAX_BLOCKED, blocked_view, encounters, is_walking, near_misses
+from .conflicts import MAX_BLOCKED, blocked_view, encounters, is_walking, near_misses, walking_times
+from .speed import passes
 from .video import track_video
 
 COLOURS = {"pedestrian": (0, 166, 242), "two-wheeler": (226, 76, 106), "vehicle": (224, 125, 37)}   # BGR
@@ -64,7 +65,12 @@ def main():
     a.add_argument("--region", help="x1,y1,x2,y2 of the road")
     a.add_argument("--block", type=float, default=30, help="seconds per time block")
     a.add_argument("--max-review", type=int, default=12)
+    a.add_argument("--gate", help="two lines across the road, to measure speed: x1,y1,x2,y2,x3,y3,x4,y4")
+    a.add_argument("--gate-metres", type=float, help="measured distance between the two lines")
     o = a.parse_args()
+    if bool(o.gate) != bool(o.gate_metres):
+        a.error("--gate and --gate-metres go together")
+    gate = np.array(list(map(float, o.gate.split(",")))).reshape(2, 2, 2) if o.gate else None
     region = tuple(map(int, o.region.split(","))) if o.region else None
     out = Path("results") / o.name
     out.mkdir(parents=True, exist_ok=True)
@@ -80,19 +86,28 @@ def main():
     if not usable:
         print(f"CAMERA REFUSED: vehicles hide people {blocked:.0%} of the time (limit {MAX_BLOCKED:.0%}). "
               "Near-misses are not reported. Mount the camera higher or look straight down the crossing.")
-    # Exposure is time spent walking. A person hidden for a moment may become two tracks, which would
+    # Exposure is time spent moving on foot. A person hidden for a moment may become two tracks, which would
     # double a head count but barely changes the time.
+    moving = np.concatenate([walking_times(p) for p in walkers] or [np.empty(0)])      # half-second steps
     n_blocks = max(1, int(run["seconds"] // o.block))
     with open(out / "blocks.csv", "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["block", "events", "exposure"])
         for b in range(n_blocks):
             lo, hi = t0 + b * o.block, t0 + (b + 1) * o.block
-            w.writerow([b + 1, "" if not usable else sum(lo <= e["time"] < hi for e in near), round(sum(max(0, min(hi, p["t"][-1]) - max(lo, p["t"][0])) for p in walkers) / 60, 2)])
+            w.writerow([b + 1, "" if not usable else sum(lo <= e["time"] < hi for e in near), round(((moving >= lo) & (moving < hi)).sum() / 120, 2)])
     counts = {k: sum(tr["kind"] == k for tr in tracks) for k in COLOURS}
-    summary = dict(usable=usable, blocked=round(blocked, 3), seconds=round(run["seconds"], 1), tracks=counts, walking_minutes=round(sum(p["t"][-1] - p["t"][0] for p in walkers) / 60, 1), near_misses=len(near) if usable else None,
+    summary = dict(usable=usable, blocked=round(blocked, 3), seconds=round(run["seconds"], 1), tracks=counts, walking_minutes=round(len(moving) / 120, 1), near_misses=len(near) if usable else None,
                    near_miss_flags_before_check=len(near_misses(found)),
                    processing_seconds=round(run["took"]))
+    if gate is not None:
+        speeds = passes(tracks, gate, o.gate_metres)
+        with open(out / "speeds.csv", "w", newline="") as f:
+            w = csv.DictWriter(f, ["time", "vehicle", "kind", "speed"])
+            w.writeheader()
+            w.writerows(speeds)
+        summary.update(vehicles_timed=len(speeds),
+                       median_kmh=round(float(np.median([s["speed"] for s in speeds])), 1) if speeds else None)
     (out / "summary.json").write_text(json.dumps(summary, indent=2))
     (out / "near_misses.json").write_text(json.dumps(near, indent=2))
     print(json.dumps(summary, indent=2))
@@ -107,6 +122,8 @@ def main():
     while v.grab() and (o.end is None or i <= o.end):
         if i >= o.start:
             img = draw(v.retrieve()[1][:size[1], :size[0]].copy(), tracks, near, i / run["fps"])
+            for line in gate if gate is not None else ():
+                cv2.line(img, *(tuple(map(int, p)) for p in line), (255, 255, 255), 2, cv2.LINE_AA)
             vw.send(img.tobytes())
             if i in todo:
                 cv2.imwrite(str(out / f"review_{todo[i] + 1:02d}.jpg"), img)

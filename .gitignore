@@ -6,4 +6,5 @@ videos/
 results/cache*/
 results/stmarc/*
 !results/stmarc/summary.json
-results/my_trial.html
+results/my_trial.*
+private/
