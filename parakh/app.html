@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Parakh</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light;--ink:#191919;--ink2:#5c5c5c;--line:#dcdad3;--accent:#c2470a;--bg:#f6f5f1}
+*{box-sizing:border-box}
+body{font:16px/1.5 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);margin:0}
+main{max-width:1120px;margin:auto;padding:36px 24px 80px}
+header{display:flex;gap:24px;justify-content:space-between;align-items:end;flex-wrap:wrap}
+h1{font-size:44px;margin:0;line-height:1.1}h2{font-size:24px;margin:0 0 4px}h3{font-size:18px;margin:0 0 4px}
+p{margin:0}.lead{font-size:20px;color:var(--ink2);margin-top:8px}.muted{color:var(--ink2)}
+section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:26px;margin:22px 0}
+[hidden]{display:none!important}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:18px}
+button,.file{font:inherit;font-weight:600;border-radius:8px;padding:10px 18px;border:1px solid #8a8a8a;background:#fff;color:var(--ink);cursor:pointer}
+button:hover,.file:hover{background:#f3f1ec}button.main{background:var(--accent);border-color:var(--accent);color:#fff}button.main:hover{background:#a33a06}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible,.file:focus-within{outline:3px solid #257de0;outline-offset:2px}
+.pick{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}.pick:first-of-type{margin-top:12px}
+.pick b{width:56px}.pick .file{position:relative;padding:7px 14px}.pick input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.pick span.state{color:var(--ink2);min-width:0;overflow-wrap:anywhere}.pick.ok .state{color:#006c10;font-weight:600}
+fieldset{border:0;padding:0;margin:18px 0 0}legend{font-weight:600;padding:0}label.opt{display:block;padding:6px 0}
+.mark{margin-top:22px}.stage{position:relative;margin:10px 0;background:#111;border-radius:8px;overflow:hidden}
+.stage img{display:block;width:100%}.stage svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.stage line{stroke:#fff;stroke-width:3;vector-effect:non-scaling-stroke}.stage line.under{stroke:#000;stroke-width:6;opacity:.6}
+.stage circle{fill:var(--accent);stroke:#fff;stroke-width:3;vector-effect:non-scaling-stroke;cursor:grab}.stage circle:focus{outline:none;fill:#257de0}
+.stage text{fill:#fff;font-weight:700;paint-order:stroke;stroke:#000;stroke-width:.25em}
+.row{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.row input[type=number]{font:inherit;width:100px;padding:7px 10px;border:1px solid #8a8a8a;border-radius:8px}
+.note{background:var(--bg);border-radius:8px;padding:12px 16px;margin-top:16px}.bad{background:#fdeeee;color:#a11f20;font-weight:600}
+progress{width:100%;height:14px;accent-color:var(--accent);margin:14px 0 6px}
+iframe{width:100%;border:0;display:block;background:var(--bg)}
+video{width:100%;border-radius:8px;background:#111;margin-top:8px}
+#result{padding:0;overflow:hidden}
+@media(max-width:760px){.two{grid-template-columns:1fr}h1{font-size:36px}}
+</style>
+<main>
+<header>
+  <div><h1>Parakh</h1><p class="lead">Try a cheap junction fix. Measure it. Keep it only if it works.</p></div>
+  <button id="example">Show an example result</button>
+</header>
+
+<section id="setup">
+  <h2>1. Add your videos</h2>
+  <p class="muted">Film each spot before and after, with the camera in exactly the same place. The videos stay on this computer.</p>
+  <div class="two">
+    <div data-arm="treated"><h3>Trial spot</h3><p class="muted">Where the cones or other fix go.</p></div>
+    <div data-arm="comparison"><h3>Unchanged spot</h3><p class="muted">A similar place with no fix. Without it, Parakh never says KEEP.</p></div>
+  </div>
+  <fieldset>
+    <legend>What should Parakh measure?</legend>
+    <label class="opt"><input type="radio" name="measure" value="speed" checked> <b>Vehicle speed.</b> Best for a short trial. Takes about as long as the videos, or longer on a slow laptop.</label>
+    <label class="opt"><input type="radio" name="measure" value="near-misses"> <b>Pedestrian near-misses.</b> Needs days of video to be sure. Takes about 4 times as long as the videos.</label>
+  </fieldset>
+</section>
+
+<section id="lines" hidden>
+  <h2>2. Mark the two lines</h2>
+  <p class="muted">Drag the orange dots so each white line sits on a line you marked on the road. You can also select a dot and use the arrow keys.</p>
+  <div id="marks"></div>
+</section>
+
+<section id="go" hidden>
+  <h2 id="goTitle">3. Get the verdict</h2>
+  <p class="muted" id="missing"></p>
+  <p style="margin-top:14px" class="row"><button class="main" id="run">Analyse the videos</button><button id="stop" hidden>Stop</button></p>
+  <div id="work" hidden><progress id="bar" max="100" value="0"></progress><p id="message" role="status"></p><p class="muted">Keep this page and the black window open.</p></div>
+</section>
+
+<p class="note bad" id="error" role="alert" hidden></p>
+<section id="result" hidden><iframe id="report" title="Result"></iframe></section>
+<section id="clips" hidden><h2>Check the videos yourself</h2><p class="muted">Make sure the boxes follow the vehicles and nothing hides the lines. Someone Parakh misses is not blurred, so check before you share.</p><div class="two" id="clipList"></div></section>
+<p><button id="clear" hidden>Delete these videos and start again</button></p>
+</main>
+<script>
+const $ = id => document.getElementById(id), have = new Set(), gates = {}, version = {};
+const ARMS = {treated: "Trial spot", comparison: "Unchanged spot"}, PERIODS = ["before", "after"];
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const svgEl = (tag, attrs) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+const speed = () => document.querySelector("[name=measure]:checked").value === "speed";
+const full = arm => PERIODS.every(p => have.has(`${arm}_${p}`));
+let running = false, copying = 0;
+
+async function call(path, options = {}) {
+  let r;
+  try { r = await fetch(path, {method: "POST", ...options, headers: {"X-Parakh": "1"}}); }
+  catch { throw new Error("Parakh has stopped. Open run_app.bat again."); }
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error);
+  return data;
+}
+function fail(e) { $("error").textContent = e ? e.message : ""; $("error").hidden = !e; if (e) $("error").scrollIntoView({block: "center"}); }
+
+const rows = {};
+for (const box of document.querySelectorAll("[data-arm]")) for (const period of PERIODS) {
+  const slot = `${box.dataset.arm}_${period}`, state = el("span", {className: "state", textContent: "No video yet"});
+  const input = el("input", {type: "file", accept: "video/*,.mkv,.avi", ariaLabel: `${ARMS[box.dataset.arm]}, ${period} video`});
+  const row = rows[slot] = el("div", {className: "pick"}, el("b", {textContent: period[0].toUpperCase() + period.slice(1)}), el("label", {className: "file"}, "Choose", input), state);
+  row.state = state; box.append(row);
+  input.onchange = async () => {
+    const f = input.files[0]; if (!f) return;
+    fail(); state.textContent = "Copying..."; row.classList.remove("ok"); have.delete(slot); copying++; refresh();
+    try {
+      await call(`/api/video?slot=${slot}&type=${encodeURIComponent((f.name.match(/\.[^.]+$/) || [""])[0])}`, {method: "PUT", body: f});
+      added(slot, f.name);
+    } catch (e) { state.textContent = "No video yet"; fail(e); }
+    input.value = ""; copying--; refresh();
+  };
+}
+function added(slot, name) { have.add(slot); version[slot] = Date.now(); rows[slot].classList.add("ok"); rows[slot].state.textContent = `✓ ${name}`; const arm = slot.split("_")[0]; if (gates[arm]) { gates[arm].box.remove(); delete gates[arm]; } }
+
+function marker(arm) {
+  const g = gates[arm] = {metres: el("input", {type: "number", min: 1, max: 500, step: "0.1", ariaLabel: `Metres between the lines, ${ARMS[arm]}`}), sure: el("input", {type: "checkbox"})};
+  const img = el("img", {alt: `First picture of the ${ARMS[arm].toLowerCase()} video`}), svg = svgEl("svg", {}), stage = el("div", {className: "stage"}, img, svg);
+  const show = p => { img.src = `/api/frame?slot=${arm}_${p}&v=${version[`${arm}_${p}`]}`; swap.textContent = p === "before" ? "Check on the after video" : "Back to the before video"; swap.now = p; };
+  const swap = el("button", {type: "button", onclick: () => show(swap.now === "before" ? "after" : "before")});
+  g.box = el("div", {className: "mark"}, el("h3", {textContent: ARMS[arm]}), stage,
+    el("div", {className: "row"}, el("label", {}, "Distance between the lines ", g.metres, " metres"), swap),
+    el("label", {className: "opt"}, g.sure, " The lines match the marks on the road in both videos"));
+  g.metres.oninput = g.sure.onchange = refresh;
+  img.onload = () => {
+    if (g.points) return;
+    const W = img.naturalWidth, H = img.naturalHeight, r = W / 90;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    g.points = [[.3, .35], [.3, .8], [.7, .35], [.7, .8]].map(([x, y]) => [x * W, y * H]);
+    const lines = [0, 2].map(i => ["under", ""].map(c => svg.appendChild(svgEl("line", {class: c}))));
+    const names = [0, 2].map((i, n) => { const t = svgEl("text", {"font-size": W / 45}); t.textContent = `Line ${n + 1}`; return svg.appendChild(t); });
+    const dots = g.points.map((_, i) => svg.appendChild(svgEl("circle", {r, tabindex: 0, role: "button", "aria-label": `Line ${i < 2 ? 1 : 2}, ${i % 2 ? "second" : "first"} end. Use the arrow keys to move it.`})));
+    const draw = () => {
+      dots.forEach((d, i) => { d.setAttribute("cx", g.points[i][0]); d.setAttribute("cy", g.points[i][1]); });
+      lines.forEach((pair, n) => pair.forEach(l => { const [a, b] = g.points.slice(2 * n, 2 * n + 2); for (const [k, v] of [["x1", a[0]], ["y1", a[1]], ["x2", b[0]], ["y2", b[1]]]) l.setAttribute(k, v); }));
+      names.forEach((t, n) => { t.setAttribute("x", g.points[2 * n][0] + 1.5 * r); t.setAttribute("y", g.points[2 * n][1] - r); });
+    };
+    const move = (i, x, y) => { g.points[i] = [Math.min(Math.max(x, 0), W), Math.min(Math.max(y, 0), H)]; g.sure.checked = false; draw(); refresh(); };
+    dots.forEach((d, i) => {
+      d.onpointerdown = e => { d.setPointerCapture(e.pointerId); d.focus(); e.preventDefault(); };
+      d.onpointermove = e => { if (!d.hasPointerCapture(e.pointerId)) return; const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); move(i, p.x, p.y); };
+      d.onkeydown = e => { const s = e.shiftKey ? 20 : 3, k = {ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s]}[e.key]; if (k) { e.preventDefault(); move(i, g.points[i][0] + k[0], g.points[i][1] + k[1]); } };
+    });
+    draw();
+  };
+  show("before"); return g.box;
+}
+
+function refresh() {
+  const ready = Object.keys(ARMS).filter(full);
+  if (speed()) for (const arm of ready) if (!gates[arm]) $("marks").append(marker(arm));
+  for (const arm in gates) gates[arm].box.hidden = !full(arm);
+  $("lines").hidden = !speed() || !ready.length;
+  $("goTitle").textContent = `${speed() ? 3 : 2}. Get the verdict`;
+  $("go").hidden = !have.size;
+  const half = have.has("comparison_before") !== have.has("comparison_after");
+  const todo = copying ? "Copying the video..." : !full("treated") ? "Add both videos for the trial spot." : half ? "The unchanged spot needs both videos too." :
+    speed() && ready.some(a => !(+gates[a].metres.value >= 1)) ? "Type the distance between the lines." :
+    speed() && ready.some(a => !gates[a].sure.checked) ? "Check the lines and tick the box under each picture." : "";
+  const near = speed() && ready.some(a => +gates[a].metres.value < 10) ? "Lines less than 10 metres apart give rougher speeds. " : "";
+  $("missing").textContent = todo || near + (full("comparison") ? "Ready." : "Ready. With no unchanged spot, the best answer possible is LOOKS BETTER, NOT PROVEN.");
+  $("run").disabled = !!todo || running; $("stop").hidden = !running; $("work").hidden = !running;
+  $("clear").hidden = !have.size || running; $("example").disabled = running;
+  $("setup").inert = $("lines").inert = running;
+}
+document.querySelectorAll("[name=measure]").forEach(r => r.onchange = refresh);
+
+function result(s) {
+  $("result").hidden = false; $("report").src = `${s.report}?v=${Date.now()}`;
+  $("report").onload = () => { const d = $("report").contentDocument; d.querySelector("h1").remove(); d.querySelector(".lead").remove(); d.querySelector("main").style.padding = "0 4px"; $("report").style.height = d.documentElement.scrollHeight + "px"; $("result").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); };
+  $("clipList").replaceChildren(...s.clips.map(c => { const [arm, p] = c.slot.split("_"); return el("div", {}, el("h3", {textContent: `${ARMS[arm]}, ${p}`}), el("video", {src: `${c.url}?v=${Date.now()}#t=1`, controls: true, muted: true, preload: "metadata"})); }));
+  $("clips").hidden = !s.clips.length;
+}
+async function watch() {
+  running = true; refresh();
+  for (;;) {
+    let s;
+    try { s = await (await fetch("/api/status")).json(); } catch { running = false; refresh(); return fail(new Error("Parakh has stopped. Open run_app.bat again.")); }
+    if (s.state === "running") { $("bar").value = s.percent; $("message").textContent = `${s.percent}%. ${s.message}`; await new Promise(r => setTimeout(r, 700)); continue; }
+    running = false; refresh();
+    if (s.state === "done") result(s);
+    if (s.state === "failed") fail(new Error(s.message));
+    return;
+  }
+}
+$("run").onclick = async () => {
+  fail(); $("result").hidden = $("clips").hidden = true;
+  const body = {measure: speed() ? "speed" : "near-misses", gates: {}, metres: {}};
+  for (const a in gates) if (full(a)) { body.gates[a] = gates[a].points.flat(); body.metres[a] = +gates[a].metres.value; }
+  try { await call("/api/run", {body: JSON.stringify(body)}); watch(); } catch (e) { fail(e); }
+};
+$("stop").onclick = () => { $("message").textContent = "Stopping..."; call("/api/stop").catch(fail); };
+$("example").onclick = async () => { fail(); try { result(await call("/api/example")); } catch (e) { fail(e); } };
+$("clear").onclick = async () => { if (!confirm("Delete Parakh's copies of these videos and their results? Your original files are not touched.")) return; try { await call("/api/clear"); location.reload(); } catch (e) { fail(e); } };
+fetch("/api/status").then(r => r.json()).then(s => { s.videos.forEach(v => added(v, "Added earlier")); refresh(); if (s.state === "running") watch(); });
+</script>
+</html>

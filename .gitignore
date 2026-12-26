@@ -8,3 +8,4 @@ results/stmarc/*
 !results/stmarc/summary.json
 results/my_trial.*
 private/
+results/app_*/

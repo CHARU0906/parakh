@@ -9,7 +9,7 @@ from .detect import Detector
 from .track import Tracker
 
 
-def track_video(path, start=0, end=None, step=2, tiles=2, region=None, detector=None, cache=None):
+def track_video(path, start=0, end=None, step=2, tiles=2, region=None, detector=None, cache=None, progress=None):
     """Track every road user. Times are in seconds from the start of the video.
 
     region = (x1, y1, x2, y2) looks only at the road, which makes distant people larger to the detector.
@@ -23,6 +23,7 @@ def track_video(path, start=0, end=None, step=2, tiles=2, region=None, detector=
     det, tr = detector or Detector(), Tracker()
     v = cv2.VideoCapture(str(path))
     fps, n, i, t0 = v.get(cv2.CAP_PROP_FPS), 0, 0, time.time()
+    first, last = start, (v.get(cv2.CAP_PROP_FRAME_COUNT) if end is None else end)
     while True:
         if not v.grab() or (end is not None and i > end):
             break
@@ -33,6 +34,8 @@ def track_video(path, start=0, end=None, step=2, tiles=2, region=None, detector=
             dets[:, :4] += [x1, y1, x1, y1]
             tr.update(i / fps, dets)
             n += 1
+            if progress:
+                progress("Following road users", (i - first) / max(last - first, 1))
         i += 1
     out = dict(key=key, tracks=tr.result(), fps=fps, frames=n, seconds=n * step / fps, took=time.time() - t0)
     if cache:

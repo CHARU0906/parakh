@@ -53,15 +53,19 @@ def main():
                        dest=f"{arm}_{period}", required=(arm == "treated" and period != "recheck"))
     o = a.parse_args()
     videos = {s: getattr(o, "_".join(s)) for s in SLOTS}
-    rows = collect(videos, o.speed)
-    if not o.speed:
+    judge(videos, o.speed)
+
+
+def judge(videos, speed=False, **labels):
+    rows = collect(videos, speed)
+    if not speed:
         check_views(videos)
     path = Path("results/my_trial.csv")
     with open(path, "w", newline="") as f:
         w = csv.DictWriter(f, list(rows[0]))
         w.writeheader()
         w.writerows(rows)
-    write_report(path)
+    write_report(path, **labels)
 
 
 if __name__ == "__main__":

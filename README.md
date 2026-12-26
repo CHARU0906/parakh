@@ -50,6 +50,7 @@ Windows, with Python 3.11 or newer. We tested on Python 3.14. No graphics card i
 | Command | What it does | Time |
 |---|---|---|
 | `run.bat` | Installs packages, runs the tests, simulation and real speed trials, opens the report | a few minutes |
+| `run_app.bat` | Opens Parakh in your browser: add your videos, drag two lines onto the road, get the verdict. Nothing leaves your computer. | opens in seconds after the first setup |
 | `run_full.bat` | Also downloads the model and videos and analyses them | about 30 minutes on a laptop |
 
 On Linux or Mac, run the same `python -m parakh...` lines that are inside the two files.

@@ -117,7 +117,7 @@ def minneapolis():
     return f'<svg viewBox="0 0 900 {y}" role="img" aria-label="Average speed at nine junctions">{ticks}{"".join(rows)}</svg>'
 
 
-def main(path=None):
+def main(path=None, title="Your trial", text=None, tag="", unit="time block"):
     path = path or (sys.argv[1] if len(sys.argv) > 1 else None)
     rule = "near-misses fall by at least 20%"
     out = Path("results")
@@ -126,7 +126,7 @@ def main(path=None):
     if path:
         rows = read_blocks(path)
         try:
-            cards = trial_card("Your trial", str(path), rows, unit="time block")
+            cards = trial_card(title, text or str(path), rows, tag, unit)
         except ValueError as e:
             raise SystemExit(f"No verdict: {e}")
         if "speed" in rows[0]:

@@ -54,7 +54,7 @@ def frame_at(video, t):
     return v.retrieve()[1] if img else None
 
 
-def main():
+def main(argv=None, progress=None):
     a = argparse.ArgumentParser()
     a.add_argument("video")
     a.add_argument("--name", required=True)
@@ -67,7 +67,7 @@ def main():
     a.add_argument("--max-review", type=int, default=12)
     a.add_argument("--gate", help="two lines across the road, to measure speed: x1,y1,x2,y2,x3,y3,x4,y4")
     a.add_argument("--gate-metres", type=float, help="measured distance between the two lines")
-    o = a.parse_args()
+    o = a.parse_args(argv)
     if bool(o.gate) != bool(o.gate_metres):
         a.error("--gate and --gate-metres go together")
     gate = np.array(list(map(float, o.gate.split(",")))).reshape(2, 2, 2) if o.gate else None
@@ -75,7 +75,7 @@ def main():
     out = Path("results") / o.name
     out.mkdir(parents=True, exist_ok=True)
 
-    run = track_video(o.video, o.start, o.end, o.step, o.tiles, region, cache=f"results/cache/{o.name}.pkl")
+    run = track_video(o.video, o.start, o.end, o.step, o.tiles, region, cache=f"results/cache/{o.name}.pkl", progress=progress)
     tracks, t0 = run["tracks"], o.start / run["fps"]
     found = encounters(tracks)
     blocked = blocked_view(tracks)
@@ -118,13 +118,15 @@ def main():
                                      macro_block_size=2, output_params=["-crf", "27"])
     vw.send(None)
     todo = {round(e["time"] * run["fps"]): i for i, e in enumerate(near[:o.max_review])}
-    i = 0
+    i, last = 0, o.end or v.get(cv2.CAP_PROP_FRAME_COUNT)
     while v.grab() and (o.end is None or i <= o.end):
         if i >= o.start:
             img = draw(v.retrieve()[1][:size[1], :size[0]].copy(), tracks, near, i / run["fps"])
             for line in gate if gate is not None else ():
                 cv2.line(img, *(tuple(map(int, p)) for p in line), (255, 255, 255), 2, cv2.LINE_AA)
             vw.send(img.tobytes())
+            if progress:
+                progress("Saving the marked video", (i - o.start) / max(last - o.start, 1))
             if i in todo:
                 cv2.imwrite(str(out / f"review_{todo[i] + 1:02d}.jpg"), img)
         i += 1
